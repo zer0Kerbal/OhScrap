@@ -35,7 +35,6 @@ namespace OhScrap
             rw.isEnabled = false;
             rw.wheelState = ModuleReactionWheel.WheelState.Broken;
             if (OhScrap.highlight) OhScrap.SetFailedHighlight();
-            hasFailed = true;
             //PlaySound();
         }
         //Turns it back on again,

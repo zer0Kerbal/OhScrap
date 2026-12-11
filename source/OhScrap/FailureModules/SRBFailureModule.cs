@@ -32,6 +32,12 @@ namespace OhScrap
             if (KRASHWrapper.simulationActive()) return false;
             return HighLogic.CurrentGame.Parameters.CustomParams<Settings>().SRBFailureModuleAllowed;
         }
+        //Nothing to fail until the engine runs (Fail() is repeated every 0.01 s from ActivateFailures until it does), or in a KRASH simulation.
+        public override bool ReadyToFail()
+        {
+            if (KRASHWrapper.simulationActive()) return false;
+            return engine != null && engine.currentThrottle != 0;
+        }
         //Part will just shutdown and not be restartable.
         public override void FailPart()
         {
@@ -39,7 +45,6 @@ namespace OhScrap
             if (engine.currentThrottle == 0) return;
             engine.allowShutdown = true;
             engine.allowRestart = false;
-            hasFailed = true;
             engine.Shutdown();
             if (!message)
             {
@@ -59,7 +64,7 @@ namespace OhScrap
             }
 
             if (OhScrap.highlight) OhScrap.SetFailedHighlight();
-            CancelInvoke("FailPart");
+            CancelInvoke("Fail");
             Logger.instance.Log("[OhScrap]: " + part.partInfo.title + " has failed to ignite");
             //PlaySound();
         }

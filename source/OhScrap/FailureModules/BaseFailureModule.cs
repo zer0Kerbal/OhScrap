@@ -65,8 +65,7 @@ namespace OhScrap
                     Initialize();
                 }
 
-                FailPart();
-                hasFailed = true;
+                Fail();
             }
         }
         //[KSPEvent(active = true, guiActive = true, guiActiveUnfocused = true, unfocusedRange = 5.0f, externalToEVAOnly = false, guiName = "Force Repair(DEBUG)")]
@@ -83,17 +82,9 @@ namespace OhScrap
             {
                 //OhScrap.Events["RepairChecks"].active = true;
                 //OhScrap.Events["ToggleHighlight"].active = true;
-                hasFailed = false;
-                willFail = false;
-                RepairPart();
-
-                numberOfRepairs++;
+                Repair();
 
                 Debug.Log(SYP.ID + " " + moduleName + " was successfully repaired");
-
-                part.highlightType = Part.HighlightType.OnMouseOver;
-                part.SetHighlightColor(Color.green);
-                part.SetHighlight(false, false);
             }
             //else
             //{
@@ -233,7 +224,7 @@ namespace OhScrap
             launched = true;
             Initialize();
             Utils.instance.testedParts.Add(SYP.ID);
-            if (HighLogic.LoadedScene == GameScenes.FLIGHT && isSRB && FailureAllowed() && Utils.instance._randomiser.NextDouble() < chanceOfFailure) InvokeRepeating("FailPart", 0.01f, 0.01f);
+            if (HighLogic.LoadedScene == GameScenes.FLIGHT && isSRB && FailureAllowed() && Utils.instance._randomiser.NextDouble() < chanceOfFailure) InvokeRepeating("Fail", 0.01f, 0.01f);
         }
 
         public void OnUpdate()
@@ -398,6 +389,28 @@ namespace OhScrap
         public virtual void FailPart()
         {
 
+        }
+        //Hook for Fail(): false = not now (the SRB waits until its engine runs). Nothing is marked as failed then.
+        public virtual bool ReadyToFail() { return true; }
+        //The one way into a failure: makes it happen and marks the module as failed, once (FailPart() alone is also the upkeep that
+        //FixedUpdate repeats every frame while hasFailed, so it must not be what marks the transition).
+        public void Fail()
+        {
+            if (hasFailed) return;
+            if (!ReadyToFail()) return;
+            FailPart();
+            hasFailed = true;
+        }
+        //The common part of every repair (RepairChecks and ForcedRepair keep their own messages and logs).
+        public void Repair()
+        {
+            hasFailed = false;
+            willFail = false;
+            RepairPart();
+            numberOfRepairs++;
+            part.highlightType = Part.HighlightType.OnMouseOver;
+            part.SetHighlightColor(Color.green);
+            part.SetHighlight(false, false);
         }
         //this repairs the part.
         public virtual void RepairPart() { }

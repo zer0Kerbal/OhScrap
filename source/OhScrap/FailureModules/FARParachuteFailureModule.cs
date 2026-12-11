@@ -57,7 +57,6 @@ namespace OhScrap
 
 
             }
-            hasFailed = true;
             //PlaySound();
         }
 

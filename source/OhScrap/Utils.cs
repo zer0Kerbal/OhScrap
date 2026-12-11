@@ -327,8 +327,7 @@ namespace OhScrap
 
         private void StartFailure(BaseFailureModule failedModule)
         {
-            failedModule.FailPart();
-            failedModule.hasFailed = true;
+            failedModule.Fail();
             ModuleUPFMEvents eventModule = failedModule.part.FindModuleImplementing<ModuleUPFMEvents>();
             eventModule.highlight = true;
             eventModule.SetFailedHighlight();

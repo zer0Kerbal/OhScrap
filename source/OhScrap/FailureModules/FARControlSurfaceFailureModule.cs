@@ -114,8 +114,6 @@ namespace OhScrap
                 if (!hasFailed)
                 {
                     Debug.Log("[OhScrap](FAR): " + SYP.ID + " has a stuck control surface");
-
-                    hasFailed = true;
                 }
                 stuckScenario.Run(FARControlSurface);
             }
@@ -124,7 +122,6 @@ namespace OhScrap
                 if (!hasFailed)
                 {
                     Debug.Log("[OhScrap](FAR): " + SYP.ID + " Control surface hinge failure.");
-                    hasFailed = true;
                 }
                 int adjustmentRoll = _randomizer.Next(1, hingeWeightTotal + 1);
 

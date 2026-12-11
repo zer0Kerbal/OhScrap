@@ -177,16 +177,10 @@ namespace OhScrap
                     return;
                 }
                 //reset the failure status on the module and disables the highlight.
-                repair.hasFailed = false;
-                repair.willFail = false;
-                repair.RepairPart();
+                repair.Repair();
                 //if (!customFailureEvent) ScreenMessages.PostScreenMessage("The part should be ok to use now");
                 if (!customFailureEvent) ScreenMessages.PostScreenMessage(Localizer.Format("#OHS-UPFME-Okay"));
-                repair.numberOfRepairs++;
                 Debug.Log("[OhScrap]: " + SYP.ID + " " + repair.moduleName + " was successfully repaired");
-                part.highlightType = Part.HighlightType.OnMouseOver;
-                part.SetHighlightColor(Color.green);
-                part.SetHighlight(false, false);
             }
             //Once the part has been repaired run the Initialize Event again (possibly another fail)
             for (int i = 0; i < bfm.Count; i++)
