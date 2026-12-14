@@ -33,6 +33,8 @@ namespace OhScrap
             return HighLogic.CurrentGame.Parameters.CustomParams<Settings>().SRBFailureModuleAllowed;
         }
         //Part will just shutdown and not be restartable.
+        internal override bool FailureApplied() { return engine != null && engine.currentThrottle > 0; }
+
         public override void FailPart()
         {
             if (KRASHWrapper.simulationActive()) return;

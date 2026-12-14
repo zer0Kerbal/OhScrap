@@ -59,42 +59,48 @@ namespace OhScrap
             if (Send(m, FailedName, cause)) m.failureNotified = true;
         }
 
-        /// <summary>Call once per repaired module, after RepairPart().</summary>
+        /// <summary>Call once per repaired module that had failed, after RepairPart(). Also sent for a failure that was
+        /// loaded from a save (no failed event was sent in this session): receivers should ignore an InstanceID they never saw.
+        /// Not sent for SRBs: SRBFailureModule.RepairPart only shows a message, the booster is not repaired.</summary>
         public static void NotifyRepaired(BaseFailureModule m, string cause)
         {
-            // Only a failure whose event was sent in this session gets a repair event (a failure loaded from a save
-            // has none), and an SRB is never really repaired (SRBFailureModule.RepairPart only shows a message).
-            if (m == null || !m.failureNotified) return;
+            if (m == null) return;
             m.failureNotified = false;
             if (m.isSRB) return;
             Send(m, RepairedName, cause);
         }
 
+        // true if at least one channel dispatched the event
         private static bool Send(BaseFailureModule m, string name, string cause)
         {
+            BaseEventDetails d;
+            EventData<BaseEventDetails> evt;
             try
             {
                 Init();
-                EventData<BaseEventDetails> evt = name == FailedName ? onPartFailed : onPartRepaired;
+                evt = name == FailedName ? onPartFailed : onPartRepaired;
                 if (m == null || m.part == null) return false;
                 if (KRASHWrapper.simulationActive()) return false; // a simulated failure is not part of the career
-                BaseEventDetails d = new BaseEventDetails(BaseEventDetails.Sender.USER);
+                d = new BaseEventDetails(BaseEventDetails.Sender.USER);
                 d.Set<int>("InstanceID", m.part.GetInstanceID());
                 d.Set<Type>("issuer", m.GetType());
                 d.Set<Guid>("vesselId", m.vessel != null ? m.vessel.id : Guid.Empty);
                 d.Set<string>("failureKey", KeyFor(m));
                 d.Set<string>("failureType", m.failureType);
                 d.Set<string>("cause", cause);
-                m.part.SendEvent(name, d, 0);
-                evt.Fire(d);
-                return true;
             }
             catch (Exception e)
             {
-                // a broken receiver must never break the failure itself
-                Debug.Log("[OhScrap]: " + name + " receiver error: " + e);
-                return true;
+                Debug.Log("[OhScrap]: " + name + " could not be built: " + e);
+                return false;
             }
+            bool sent = false;
+            // each channel on its own: a broken receiver on one must not hide the event from the other, nor break the failure itself
+            try { m.part.SendEvent(name, d, 0); sent = true; }
+            catch (Exception e) { Debug.Log("[OhScrap]: " + name + " part receiver error: " + e); }
+            try { evt.Fire(d); sent = true; }
+            catch (Exception e) { Debug.Log("[OhScrap]: " + name + " receiver error: " + e); }
+            return sent;
         }
     }
 

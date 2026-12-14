@@ -51,7 +51,7 @@ namespace OhScrap
             return HighLogic.CurrentGame.Parameters.CustomParams<Settings>().EngineFailureModuleAllowed;
         }
 
-        internal override bool FailureApplied() { return failureType != "none"; }
+        internal override bool FailureApplied() { return failureType != "none" && engine != null && engine.currentThrottle > 0; }
 
         public override void FailPart()
         {

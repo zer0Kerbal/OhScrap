@@ -93,12 +93,13 @@ namespace OhScrap
 
             if (HighLogic.CurrentGame.Parameters.CustomParams<DebugSettings>().debugMenu)
             {
+                bool wasFailed = hasFailed;
                 //OhScrap.Events["RepairChecks"].active = true;
                 //OhScrap.Events["ToggleHighlight"].active = true;
                 hasFailed = false;
                 willFail = false;
                 RepairPart();
-                OhScrapEvents.NotifyRepaired(this, "forced");
+                if (wasFailed) OhScrapEvents.NotifyRepaired(this, "forced");
 
                 numberOfRepairs++;
 

@@ -29,6 +29,8 @@ namespace OhScrap
             if (panel.deployState != ModuleDeployablePart.DeployState.EXTENDED) return false;
             return HighLogic.CurrentGame.Parameters.CustomParams<Settings>().SolarPanelFailureModuleAllowed;
         }
+        internal override bool FailureApplied() { return panel != null && panel.deployState == ModuleDeployablePart.DeployState.EXTENDED; }
+
         public override void FailPart()
         {
             //If the part can't retract will always get a sun tracking error, otherwise it will get a retraction or sun tracking at random.
