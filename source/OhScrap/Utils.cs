@@ -327,8 +327,10 @@ namespace OhScrap
 
         private void StartFailure(BaseFailureModule failedModule)
         {
+            bool wasFailed = failedModule.hasFailed;
             failedModule.FailPart();
             failedModule.hasFailed = true;
+            if (!wasFailed) OhScrapEvents.NotifyFailed(failedModule, "roll");
             ModuleUPFMEvents eventModule = failedModule.part.FindModuleImplementing<ModuleUPFMEvents>();
             eventModule.highlight = true;
             eventModule.SetFailedHighlight();

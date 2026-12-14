@@ -37,6 +37,8 @@ namespace OhScrap
         }
 
 
+        internal override bool FailureApplied() { return chute != null && chute.vessel == FlightGlobals.ActiveVessel; }
+
         public override void FailPart()
         {
 

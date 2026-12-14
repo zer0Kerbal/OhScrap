@@ -50,6 +50,11 @@ namespace OhScrap
         public bool remoteRepairable = false;
         public bool isSRB = false;
         public bool excluded = false;
+        // Public events: set once the failure event was sent, cleared on repair. Cause of the failure being applied.
+        internal bool failureNotified = false;
+        internal string failCause = "roll";
+        // False while the failure was flagged but not actually applied yet (no public event until it is).
+        internal virtual bool FailureApplied() { return true; }
 
         //#if DEBUG
         //[KSPEvent(active = true, guiActive = true, guiActiveUnfocused = true, unfocusedRange = 5.0f, externalToEVAOnly = false, guiName = "Force Failure (DEBUG)")]
@@ -65,8 +70,15 @@ namespace OhScrap
                     Initialize();
                 }
 
-                FailPart();
-                hasFailed = true;
+                bool wasFailed = hasFailed;
+                failCause = "forced";
+                try
+                {
+                    FailPart();
+                    hasFailed = true;
+                    if (!wasFailed) OhScrapEvents.NotifyFailed(this, "forced");
+                }
+                finally { failCause = "roll"; }
             }
         }
         //[KSPEvent(active = true, guiActive = true, guiActiveUnfocused = true, unfocusedRange = 5.0f, externalToEVAOnly = false, guiName = "Force Repair(DEBUG)")]
@@ -81,11 +93,13 @@ namespace OhScrap
 
             if (HighLogic.CurrentGame.Parameters.CustomParams<DebugSettings>().debugMenu)
             {
+                bool wasFailed = hasFailed;
                 //OhScrap.Events["RepairChecks"].active = true;
                 //OhScrap.Events["ToggleHighlight"].active = true;
                 hasFailed = false;
                 willFail = false;
                 RepairPart();
+                if (wasFailed) OhScrapEvents.NotifyRepaired(this, "forced");
 
                 numberOfRepairs++;
 

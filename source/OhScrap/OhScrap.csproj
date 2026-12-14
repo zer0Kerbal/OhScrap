@@ -85,6 +85,7 @@
     <Compile Include="Dependencies\StageRecoveryWrapper.cs" />
     <Compile Include="Data.cs" />
     <Compile Include="Settings.cs" />
+    <Compile Include="OhScrapEvents.cs" />
     <Compile Include="Utils.cs" />
     <Compile Include="Properties\Version.cs">
       <AutoGen>True</AutoGen>

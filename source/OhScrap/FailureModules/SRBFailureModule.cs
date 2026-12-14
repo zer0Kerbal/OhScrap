@@ -33,14 +33,18 @@ namespace OhScrap
             return HighLogic.CurrentGame.Parameters.CustomParams<Settings>().SRBFailureModuleAllowed;
         }
         //Part will just shutdown and not be restartable.
+        internal override bool FailureApplied() { return engine != null && engine.currentThrottle > 0; }
+
         public override void FailPart()
         {
             if (KRASHWrapper.simulationActive()) return;
             if (engine.currentThrottle == 0) return;
             engine.allowShutdown = true;
             engine.allowRestart = false;
+            bool wasFailed = hasFailed;
             hasFailed = true;
             engine.Shutdown();
+            if (!wasFailed) OhScrapEvents.NotifyFailed(this, failCause);
             if (!message)
             {
                 if (vessel.vesselType != VesselType.Debris)
