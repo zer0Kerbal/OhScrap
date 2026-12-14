@@ -46,6 +46,10 @@ namespace OhScrap
         internal static string KeyFor(BaseFailureModule m)
         {
             string type = m.GetType().Name;
+            // TODO: the solar panel has two failures (#OHS-sol-02 retraction, #OHS-sol-03 sun tracking) and the module only
+            // keeps the localized text in failureType, so the key is guessed by comparing it with the text of -03. It falls
+            // back to -02 if failureType is "none" or another mod changed the text. Better: a field in the module that
+            // records which failure was applied. Not done here to keep this change out of the existing modules.
             if (type == "SolarPanelFailureModule")
                 return m.failureType == Localizer.Format("#OHS-sol-03") ? "#OHS-sol-03" : "#OHS-sol-02";
             string key;
