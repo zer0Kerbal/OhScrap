@@ -8,7 +8,7 @@ namespace OhScrap
     /// <summary>
     /// Public events for part failures and repairs, so other mods can react without reading the log.
     /// Channel A: part.SendEvent on the part itself (modules of the same part, like TweakScale does).
-    /// Channel B: named EventData, found with GameEvents.FindEvent&lt;EventData&lt;BaseEventDetails&gt;&gt;("OnOhScrapPartFailed")
+    /// Channel B: named EventData, found by name with GameEvents.FindEvent (an EventData of BaseEventDetails), e.g. "OnOhScrapPartFailed"
     /// (no reference to OhScrap.dll needed).
     /// Payload (BaseEventDetails keys): InstanceID, issuer, vesselId, failureKey, failureType, cause.
     /// cause = roll | forced | repair. failureKey is the stable localization key; failureType is the displayed text.
