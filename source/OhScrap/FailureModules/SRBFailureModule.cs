@@ -39,7 +39,9 @@ namespace OhScrap
             if (engine.currentThrottle == 0) return;
             engine.allowShutdown = true;
             engine.allowRestart = false;
+            bool wasFailed = hasFailed;
             hasFailed = true;
+            if (!wasFailed) OhScrapEvents.NotifyFailed(this, failCause);
             engine.Shutdown();
             if (!message)
             {

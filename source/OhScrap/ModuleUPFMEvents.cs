@@ -180,6 +180,7 @@ namespace OhScrap
                 repair.hasFailed = false;
                 repair.willFail = false;
                 repair.RepairPart();
+                OhScrapEvents.NotifyRepaired(repair, "repair");
                 //if (!customFailureEvent) ScreenMessages.PostScreenMessage("The part should be ok to use now");
                 if (!customFailureEvent) ScreenMessages.PostScreenMessage(Localizer.Format("#OHS-UPFME-Okay"));
                 repair.numberOfRepairs++;

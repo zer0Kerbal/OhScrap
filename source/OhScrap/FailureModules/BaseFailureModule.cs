@@ -50,6 +50,9 @@ namespace OhScrap
         public bool remoteRepairable = false;
         public bool isSRB = false;
         public bool excluded = false;
+        // Public events: set once the failure event was sent, cleared on repair. Cause of the failure being applied.
+        internal bool failureNotified = false;
+        internal string failCause = "roll";
 
         //#if DEBUG
         //[KSPEvent(active = true, guiActive = true, guiActiveUnfocused = true, unfocusedRange = 5.0f, externalToEVAOnly = false, guiName = "Force Failure (DEBUG)")]
@@ -65,8 +68,12 @@ namespace OhScrap
                     Initialize();
                 }
 
+                bool wasFailed = hasFailed;
+                failCause = "forced";
                 FailPart();
                 hasFailed = true;
+                if (!wasFailed) OhScrapEvents.NotifyFailed(this, "forced");
+                failCause = "roll";
             }
         }
         //[KSPEvent(active = true, guiActive = true, guiActiveUnfocused = true, unfocusedRange = 5.0f, externalToEVAOnly = false, guiName = "Force Repair(DEBUG)")]
@@ -86,6 +93,7 @@ namespace OhScrap
                 hasFailed = false;
                 willFail = false;
                 RepairPart();
+                OhScrapEvents.NotifyRepaired(this, "forced");
 
                 numberOfRepairs++;
 
