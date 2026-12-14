@@ -51,6 +51,8 @@ namespace OhScrap
             return HighLogic.CurrentGame.Parameters.CustomParams<Settings>().EngineFailureModuleAllowed;
         }
 
+        internal override bool FailureApplied() { return failureType != "none"; }
+
         public override void FailPart()
         {
             if (!engine) return;
@@ -106,6 +108,7 @@ namespace OhScrap
                         Debug.Log("[OhScrap]: " + SYP.ID + " decided not to fail after all");
                         break;
                 }
+                if (failureType != "none") OhScrapEvents.NotifyFailed(this, failCause);
                 return;
             }
             switch (failureType)

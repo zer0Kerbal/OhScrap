@@ -53,6 +53,8 @@ namespace OhScrap
         // Public events: set once the failure event was sent, cleared on repair. Cause of the failure being applied.
         internal bool failureNotified = false;
         internal string failCause = "roll";
+        // False while the failure was flagged but not actually applied yet (no public event until it is).
+        internal virtual bool FailureApplied() { return true; }
 
         //#if DEBUG
         //[KSPEvent(active = true, guiActive = true, guiActiveUnfocused = true, unfocusedRange = 5.0f, externalToEVAOnly = false, guiName = "Force Failure (DEBUG)")]
@@ -70,10 +72,13 @@ namespace OhScrap
 
                 bool wasFailed = hasFailed;
                 failCause = "forced";
-                FailPart();
-                hasFailed = true;
-                if (!wasFailed) OhScrapEvents.NotifyFailed(this, "forced");
-                failCause = "roll";
+                try
+                {
+                    FailPart();
+                    hasFailed = true;
+                    if (!wasFailed) OhScrapEvents.NotifyFailed(this, "forced");
+                }
+                finally { failCause = "roll"; }
             }
         }
         //[KSPEvent(active = true, guiActive = true, guiActiveUnfocused = true, unfocusedRange = 5.0f, externalToEVAOnly = false, guiName = "Force Repair(DEBUG)")]

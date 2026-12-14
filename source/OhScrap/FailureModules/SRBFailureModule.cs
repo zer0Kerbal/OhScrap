@@ -41,8 +41,8 @@ namespace OhScrap
             engine.allowRestart = false;
             bool wasFailed = hasFailed;
             hasFailed = true;
-            if (!wasFailed) OhScrapEvents.NotifyFailed(this, failCause);
             engine.Shutdown();
+            if (!wasFailed) OhScrapEvents.NotifyFailed(this, failCause);
             if (!message)
             {
                 if (vessel.vesselType != VesselType.Debris)

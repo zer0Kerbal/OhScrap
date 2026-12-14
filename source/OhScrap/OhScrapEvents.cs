@@ -55,26 +55,29 @@ namespace OhScrap
         /// <summary>Call once, on the transition to failed (not on the per-frame upkeep of a failure).</summary>
         public static void NotifyFailed(BaseFailureModule m, string cause)
         {
-            if (m == null || m.failureNotified) return;
-            m.failureNotified = true;
-            Send(m, FailedName, onPartFailed, cause);
+            if (m == null || m.failureNotified || !m.FailureApplied()) return;
+            if (Send(m, FailedName, cause)) m.failureNotified = true;
         }
 
         /// <summary>Call once per repaired module, after RepairPart().</summary>
         public static void NotifyRepaired(BaseFailureModule m, string cause)
         {
-            if (m != null) m.failureNotified = false;
-            Send(m, RepairedName, onPartRepaired, cause);
+            // Only a failure whose event was sent in this session gets a repair event (a failure loaded from a save
+            // has none), and an SRB is never really repaired (SRBFailureModule.RepairPart only shows a message).
+            if (m == null || !m.failureNotified) return;
+            m.failureNotified = false;
+            if (m.isSRB) return;
+            Send(m, RepairedName, cause);
         }
 
-        private static void Send(BaseFailureModule m, string name, EventData<BaseEventDetails> evt, string cause)
+        private static bool Send(BaseFailureModule m, string name, string cause)
         {
             try
             {
                 Init();
-                if (name == FailedName) evt = onPartFailed; else evt = onPartRepaired;
-                if (m == null || m.part == null) return;
-                if (KRASHWrapper.simulationActive()) return; // a simulated failure is not part of the career
+                EventData<BaseEventDetails> evt = name == FailedName ? onPartFailed : onPartRepaired;
+                if (m == null || m.part == null) return false;
+                if (KRASHWrapper.simulationActive()) return false; // a simulated failure is not part of the career
                 BaseEventDetails d = new BaseEventDetails(BaseEventDetails.Sender.USER);
                 d.Set<int>("InstanceID", m.part.GetInstanceID());
                 d.Set<Type>("issuer", m.GetType());
@@ -84,11 +87,13 @@ namespace OhScrap
                 d.Set<string>("cause", cause);
                 m.part.SendEvent(name, d, 0);
                 evt.Fire(d);
+                return true;
             }
             catch (Exception e)
             {
                 // a broken receiver must never break the failure itself
                 Debug.Log("[OhScrap]: " + name + " receiver error: " + e);
+                return true;
             }
         }
     }
